@@ -1,20 +1,65 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 
 <head>
-    <meta charset="utf-8" />
-	   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <link rel="stylesheet" href="style.css" />
-
-    <title>Madison Lindenmann</title>
-    <meta name="description" content="TEXT FÜR UNTERZEILE IN SUCHMASCHINEN HIER EINGEBEN" />
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://use.typekit.net/gcd7hou.css" />
+  <link rel="stylesheet" href="fonts.css" />
+  <link rel="stylesheet" href="grid.css" />
+  <link rel="stylesheet" href="style.css" />
+  <title>Madison Lindenmann</title>
+  <meta name="description" content="Portfolio von Madison Lindenmann." />
 </head>
 
 <body>
-<h1>Madison Lindenmann</h1>
-</body>
+  <header id="siteHeader" class="site-header grid-a" aria-label="Hauptnavigation">
+    <a class="header-link header-projects" id="projectsLink" href="#" aria-label="Homepage">Projects</a>
 
-<script src="script.js"></script>
+    <!-- ADD YOUR NAME LOGO PNG HERE: replace /data/your-name-logo.png -->
+    <a class="header-logo" id="aboutLink" href="#about" aria-label="About Madison Lindenmann">
+      <img src="/data/logo_01.png" alt="Madison Lindenmann" />
+    </a>
+
+    <a class="header-link header-contact" href="#contact">Contact</a>
+  </header>
+
+  <main id="viewport" class="viewport" aria-label="Moodboard Arbeitsfläche">
+    <div id="stage" class="stage">
+      <div id="world" class="world"></div>
+    </div>
+
+    <div id="hoverTitle" class="hover-title" aria-live="polite"></div>
+    <div id="customCursor" class="custom-cursor" aria-hidden="true"></div>
+
+    <section id="projectOverlay" class="project-overlay" aria-hidden="true" aria-modal="true" role="dialog">
+      <button id="projectClose" class="project-close" type="button" aria-label="Projektansicht schließen">×</button>
+      <div id="projectScroller" class="project-scroller">
+        <article id="projectPage" class="project-page"></article>
+      </div>
+    </section>
+
+    <section id="aboutOverlay" class="about-overlay" aria-hidden="true" aria-modal="true" role="dialog">
+      <button id="aboutClose" class="about-close" type="button" aria-label="About schließen">×</button>
+      <div class="about-page">
+        <div class="about-image-wrap">
+          <!-- ADD YOUR PORTRAIT IMAGE HERE: replace /data/portrait-placeholder.png with your portrait. -->
+          <img class="about-image" src="/data/portrait-placeholder.png" alt="Madison Lindenmann" />
+        </div>
+        <div class="about-text">
+          <p class="about-kicker">ABOUT</p>
+          <p class="about-description">
+            Madison Lindenmann is a visual designer and artist working across photography,
+            illustration and editorial projects. Her practice explores image, material and
+            contemporary visual culture through an intuitive and art-directed approach.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="data/projects.js"></script>
+  <script src="script.js"></script>
+</body>
 
 </html>
