@@ -82,6 +82,13 @@ function renderItems() {
     node.style.left = `${item.x}px`;
     node.style.top = `${item.y}px`;
 
+    const fallbackWidth = item.width * 0.76;
+    const fallbackHeight = item.height * 0.76;
+    item.width = fallbackWidth;
+    item.height = fallbackHeight;
+    node.style.width = `${fallbackWidth}px`;
+    node.style.height = `${fallbackHeight}px`;
+
     const source = project.images[item.imageIndex] || project.images[0];
     if (source) {
       const image = document.createElement('img');
@@ -108,7 +115,6 @@ function renderItems() {
         item.height = height;
         node.style.width = `${width}px`;
         node.style.height = `${height}px`;
-        resolveBaseCollisions();
       };
 
       image.addEventListener('load', applyNaturalSize, { once: true });
@@ -401,7 +407,50 @@ function resolveBaseCollisions() {
   });
 }
 
-resolveBaseCollisions();
+function updateCursor(event) {
+  if (!customCursor || !hoverTitle) return;
+
+  const cursorSize = 21;
+  customCursor.style.transform = `translate3d(${event.clientX - cursorSize / 2}px, ${event.clientY - cursorSize / 2}px, 0)`;
+
+  const labelWidth = hoverTitle.offsetWidth || 120;
+  const labelHeight = hoverTitle.offsetHeight || 19;
+  const gap = 18;
+
+  let left = event.clientX + gap;
+  let top = event.clientY + gap;
+
+  if (left + labelWidth > window.innerWidth - 8) {
+    left = event.clientX - gap - labelWidth;
+  }
+
+  if (top + labelHeight > window.innerHeight - 8) {
+    top = event.clientY - gap - labelHeight;
+  }
+
+  hoverTitle.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+  customCursor.classList.add('is-visible');
+}
+
+stage.addEventListener('pointerenter', (event) => {
+  state.pointerInside = true;
+  state.pointerX = event.clientX;
+  state.pointerY = event.clientY;
+  customCursor.classList.add('is-visible');
+});
+
+stage.addEventListener('pointermove', (event) => {
+  if (state.projectOpen) return;
+  state.pointerInside = true;
+  state.pointerX = event.clientX;
+  state.pointerY = event.clientY;
+  updateCursor(event);
+});
+
+stage.addEventListener('pointerleave', () => {
+  state.pointerInside = false;
+  hoverTitle.classList.remove('is-visible');
+});
 
 renderItems();
 state.rafId = requestAnimationFrame(animate);

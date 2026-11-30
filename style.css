@@ -122,15 +122,21 @@ body { overflow: hidden; }
   z-index: 400000;
   left: 0;
   top: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 19px;
+  padding: 4px 7px 3px;
   opacity: 0;
   pointer-events: none;
-  color: #111;
+  color: #fff;
+  background: #111;
   font-family: var(--ui-font, Arial, Helvetica, sans-serif);
-  font-size: 11px;
+  font-size: 10px;
   line-height: 1;
   white-space: nowrap;
+  border-radius: 0;
   transform: translate3d(18px, 18px, 0);
-  transition: opacity 100ms ease;
+  transition: opacity 90ms ease, transform 90ms ease;
 }
 .hover-title.is-visible { opacity: 1; }
 

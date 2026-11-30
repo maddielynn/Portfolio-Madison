@@ -49,7 +49,7 @@ window.portfolioProjects = [
   {
     id: "london",
     title: "Just Around the Corner",
-    description: "Während einer 14-tägigen Studienreise durch London habe ich mich mit 20 verschiedenen Corner Shops beschäftigt. Ziel war es, die besondere Atmosphäre jedes Shops einzufangen. Daraus entstand eine Sammlung aus Bildcollagen, die jeweils in den Farben des entsprechenden Ladens gehalten sind. Ergänzt werden die Collagen durch kleine, zentrierte Texthefte, die auf jeder Doppelseite liegen und die Geschichten und Besonderheiten der einzelnen Corner Shops erzählen.",
+    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur blandit tempus porttitor.",
     images: [
       "/data/London_01.jpg",
     ],
@@ -57,7 +57,7 @@ window.portfolioProjects = [
    {
     id: "paris",
     title: "Liberté",
-    description: "Nach 14 Tagen in Paris entstand diese Publikation rund um Street Art und den spannenden Kontrast zwischen historischen Fassaden und modernem Graffiti. Das Buch verbindet Eindrücke der Stadt mit einer interaktiven Ebene: In der Mitte befinden sich leere Wände, die mit beiliegenden Stickern selbst gestaltet und ergänzt werden können. So wird die Publikation nicht nur zum Rückblick auf die Reise, sondern auch zu einem kleinen kreativen Spielraum.",
+    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur blandit tempus porttitor.",
     images: [
       "/data/Paris_01.jpg",
       "/data/Paris_02.png",
@@ -66,7 +66,7 @@ window.portfolioProjects = [
    {
     id: "blickwechsel",
     title: "Wo ziehst du die Grenze?",
-    description: "Mit diesem Poster greife ich eine Frage auf, die mich beschäftigt: Wo liegt die Grenze zwischen Heimat und Landesgrenze? Dafür habe ich die Umrisse verschiedener Länder zu den Buchstaben des Wortes «Grenze» zusammengesetzt und wie eine Karte illustriert. Die Gestaltung spielt mit der Verbindung von Sprache und Geografie und lädt dazu ein, die eigene Sichtweise zu hinterfragen: Wo ziehe ich die Grenze?",
+    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur blandit tempus porttitor.",
     images: [
       "/data/Grenze_01.png",
     ],
