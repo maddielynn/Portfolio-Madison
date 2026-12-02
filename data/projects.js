@@ -95,7 +95,7 @@ window.portfolioProjects = [
   {
     id: "prepress",
     title: "Prepress",
-    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Replace this placeholder with the Prepress project description.",
+    description: "For this project, I had the opportunity to fully express my creativity and create a series of colourful postcards. I experimented with different colours, shapes and techniques. One of the most exciting aspects was learning screen printing and incorporating it directly into my designs.",
     content: [
       { type: "image", src: "/data/Prepress_02.png", grid: "A" },
       { type: "text", source: "description" },

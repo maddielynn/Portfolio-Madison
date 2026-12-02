@@ -10,6 +10,14 @@ const customCursor = document.getElementById('customCursor');
 const hoverTitleText = document.createElement('span');
 hoverTitle.appendChild(hoverTitleText);
 
+const scriptPath = new URL(document.currentScript.src, window.location.href).pathname;
+const siteBasePath = scriptPath.slice(0, scriptPath.lastIndexOf('/') + 1);
+
+function resolveSitePath(path) {
+  if (!path || /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i.test(path)) return path;
+  return `${siteBasePath}${path.replace(/^\/+/, '')}`;
+}
+
 // Central project data loaded from data/projects.js
 const projects = window.portfolioProjects || [];
 
@@ -120,8 +128,8 @@ function renderItems() {
 
     if (homepageVideo) {
       const video = document.createElement('video');
-      video.src = homepageVideo.src;
-      video.poster = homepageVideo.poster || source || '';
+      video.src = resolveSitePath(homepageVideo.src);
+      video.poster = resolveSitePath(homepageVideo.poster || source || '');
       video.autoplay = true;
       video.loop = true;
       video.muted = true;
@@ -137,7 +145,7 @@ function renderItems() {
       if (video.readyState >= 1) applyNaturalSize(video.videoWidth, video.videoHeight);
     } else if (source) {
       const image = document.createElement('img');
-      image.src = source;
+      image.src = resolveSitePath(source);
       image.alt = '';
       image.draggable = false;
 
@@ -351,7 +359,7 @@ function renderProjectPage(project) {
       figure.className = `project-image grid-${entry.grid === 'A' ? 'a' : 'b'}`;
 
       const image = document.createElement('img');
-      image.src = entry.src;
+      image.src = resolveSitePath(entry.src);
       image.alt = entry.alt || '';
       image.draggable = false;
 
@@ -365,14 +373,14 @@ function renderProjectPage(project) {
       figure.className = `project-video grid-${entry.grid === 'A' ? 'a' : 'b'}`;
 
       const video = document.createElement('video');
-      video.src = entry.src;
+      video.src = resolveSitePath(entry.src);
       video.controls = entry.controls !== false;
       video.autoplay = entry.autoplay !== false;
       video.loop = entry.loop !== false;
       video.playsInline = true;
       video.preload = 'metadata';
       video.muted = entry.muted !== false;
-      if (entry.poster) video.poster = entry.poster;
+      if (entry.poster) video.poster = resolveSitePath(entry.poster);
 
       figure.appendChild(video);
       sequence.appendChild(figure);
@@ -477,7 +485,7 @@ function renderAboutPage() {
       const figure = document.createElement('figure');
       figure.className = 'about-visual grid-a';
       const image = document.createElement('img');
-      image.src = entry.src;
+      image.src = resolveSitePath(entry.src);
       image.alt = entry.alt || '';
       figure.appendChild(image);
       story.appendChild(figure);
@@ -514,7 +522,8 @@ function renderAboutPage() {
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.textContent = label;
-    link.href = makeHref(value);
+    const href = makeHref(value);
+    link.href = label === 'CV' ? resolveSitePath(href) : href;
     if (label === 'CV') link.target = '_blank';
     item.appendChild(link);
     contactList.appendChild(item);
@@ -559,17 +568,19 @@ function closeAbout() {
 renderAboutPage();
 
 if (aboutLink) {
+  aboutLink.href = resolveSitePath('about');
   aboutLink.addEventListener('click', (event) => {
     event.preventDefault();
-    history.pushState({}, '', '/about');
+    history.pushState({}, '', resolveSitePath('about'));
     openAbout();
   });
 }
 
 if (contactLink) {
+  contactLink.href = resolveSitePath('about#contact');
   contactLink.addEventListener('click', (event) => {
     event.preventDefault();
-    history.pushState({}, '', '/about#contact');
+    history.pushState({}, '', resolveSitePath('about#contact'));
     openAbout({ contact: true });
   });
 }
@@ -578,16 +589,18 @@ projectClose.addEventListener('click', closeProject);
 
 const projectsLink = document.getElementById('projectsLink');
 if (projectsLink) {
+  projectsLink.href = siteBasePath;
   projectsLink.addEventListener('click', (event) => {
     event.preventDefault();
-    history.pushState({}, '', '/');
+    history.pushState({}, '', siteBasePath);
     closeProject();
     closeAbout();
   });
 }
 
 function syncPageToLocation() {
-  const isAboutPage = window.location.pathname.replace(/\/$/, '') === '/about';
+  const aboutPath = resolveSitePath('about').replace(/\/$/, '');
+  const isAboutPage = window.location.pathname.replace(/\/$/, '') === aboutPath;
   if (isAboutPage) {
     openAbout({ contact: window.location.hash === '#contact' });
   } else {
@@ -602,7 +615,7 @@ window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     closeProject();
     if (aboutOverlay.classList.contains('is-open')) {
-      history.pushState({}, '', '/');
+      history.pushState({}, '', siteBasePath);
     }
     closeAbout();
   }
