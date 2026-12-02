@@ -16,8 +16,8 @@ window.portfolioProjects = [
     ],
   },
   {
-    id: "works",
-    title: "Selected Works",
+    id: "blickwechsel fotografie",
+    title: "Oil destorts Borders",
     description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur blandit tempus porttitor.",
     content: [
       { type: "image", src: "/data/Lindenmann_Madison_Oel_3.jpg", grid: "B" },
@@ -36,8 +36,8 @@ window.portfolioProjects = [
       { type: "text", source: "description" },
       { type: "image", src: "/data/Painting_02.jpg", grid: "A" },
       { type: "image", src: "/data/Painting_03.jpg", grid: "B" },
-      { type: "image", src: "/data/Painting_04.jpg", grid: "A" },
       { type: "image", src: "/data/Painting_05.jpg", grid: "A" },
+      { type: "image", src: "/data/Painting_08.jpg", grid: "A" },
     ],
   },
   {
@@ -108,6 +108,26 @@ window.portfolioProjects = [
         autoplay: true,
         loop: true,
         muted: true,
+      },
+    ],
+  },
+  {
+    id: "fonts",
+    title: "Fun with Fonts",
+    description: "For this project, I had the opportunity to fully express my creativity and create a series of colourful postcards. I experimented with different colours, shapes and techniques. One of the most exciting aspects was learning screen printing and incorporating it directly into my designs.",
+    content: [
+      { type: "image", src: "/data/oilspill_01.png", grid: "A" },
+      { type: "text", source: "description" },
+      {
+        type: "video",
+        src: "/data/letterflow_01.mp4",
+        grid: "B",
+        poster: "/data/Prepress_02.png",
+        controls: false,
+        autoplay: true,
+        loop: true,
+        muted: true,
+        homepagePreview: true,
       },
     ],
   },

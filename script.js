@@ -70,6 +70,8 @@ const itemPositions = [
   { id: 'img-18', x: 295, y: 1050, width: 205, height: 145, projectId: 'illustration', imageIndex: 2 },
   { id: 'img-19', x: 630, y: 930, width: 150, height: 205, projectId: 'muster', imageIndex: 2 },
   { id: 'img-20', x: 965, y: 1110, width: 220, height: 145, projectId: 'paintings', imageIndex: 2 },
+  { id: 'img-26', x: 830, y: 1010, width: 205, height: 145, projectId: 'blickwechsel fotografie', imageIndex: 0 },
+  { id: 'img-27', x: 900, y: 745, width: 205, height: 145, projectId: 'fonts', imageIndex: 0 },
   { id: 'img-22', x: 1295, y: 975, width: 205, height: 145, projectId: 'paris', imageIndex: 1 },
   { id: 'img-24', x: 1620, y: 1120, width: 210, height: 145, projectId: 'illustration', imageIndex: 3 },
 ];
@@ -129,7 +131,8 @@ function renderItems() {
     if (homepageVideo) {
       const video = document.createElement('video');
       video.src = resolveSitePath(homepageVideo.src);
-      video.poster = resolveSitePath(homepageVideo.poster || source || '');
+      const poster = homepageVideo.poster || source;
+      if (poster) video.poster = resolveSitePath(poster);
       video.autoplay = true;
       video.loop = true;
       video.muted = true;
