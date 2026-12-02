@@ -1,13 +1,7 @@
-/* ADD YOUR FONT FILE HERE: place local fonts inside /data and add one @font-face rule per weight. */
-/* @font-face {
-  font-family: "PortfolioSans";
-  src: url("/data/fonts/PortfolioSans-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-} */
-
+/* The Adobe Fonts stylesheet in index.html supplies Neue Haas Grotesk Display Pro. */
 :root {
-  --ui-font: "neue-haas-grotesk-text", Arial, Helvetica, sans-serif;
-  --display-font: "neue-haas-grotesk-display", Arial, Helvetica, sans-serif;
+  --ui-font: "neue-haas-grotesk-display", sans-serif;
+  --display-font: var(--ui-font);
+  --font-weight-base: 300; /* Neue Haas 45 Light */
+  --font-size-base: 16px;
 }

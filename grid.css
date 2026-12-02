@@ -2,18 +2,17 @@
 :root {
   --grid-a-columns: 5;
   --grid-a-gap: 20px;
-  --grid-a-side-margin: 600px;
+  --grid-a-width: min(560px, calc(100vw - 48px));
+  --project-spacing: 45px;
 
-  /* Grid B: project image sequence */
+  /* Grid B: larger project images */
   --grid-b-columns: 5;
   --grid-b-gap: 20px;
-  --grid-b-side-margin: 150px;
+  --grid-b-width: min(1320px, calc(100vw - 96px));
 }
 
 .grid-a {
-  width: calc(100% - min(1200px, 18vw));
-  max-width: 700px;
-  min-width: 520px;
+  width: var(--grid-a-width);
   margin-inline: auto;
   display: grid;
   grid-template-columns: repeat(var(--grid-a-columns), minmax(0, 1fr));
@@ -21,38 +20,18 @@
 }
 
 .grid-b {
-  width: calc(100% - (var(--grid-b-side-margin) * 2));
-  max-width: 1320px;
+  width: var(--grid-b-width);
   margin-inline: auto;
   display: grid;
   grid-template-columns: repeat(var(--grid-b-columns), minmax(0, 1fr));
   gap: var(--grid-b-gap);
 }
 
-@media (max-width: 1100px) {
-  :root {
-    --grid-a-side-margin: 80px;
-    --grid-b-side-margin: 48px;
-  }
-
-  .grid-a {
-    width: calc(100% - 160px);
-    min-width: 0;
-  }
-}
-
 @media (max-width: 700px) {
   :root {
     --grid-a-gap: 8px;
     --grid-b-gap: 10px;
-    --grid-b-side-margin: 18px;
-  }
-
-  .grid-a {
-    width: calc(100% - 32px);
-  }
-
-  .grid-b {
-    width: calc(100% - 36px);
+    --grid-a-width: calc(100vw - 72px);
+    --grid-b-width: calc(100vw - 36px);
   }
 }

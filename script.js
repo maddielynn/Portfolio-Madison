@@ -4,8 +4,11 @@ const projectOverlay = document.getElementById('projectOverlay');
 const projectClose = document.getElementById('projectClose');
 const projectScroller = document.getElementById('projectScroller');
 const projectPage = document.getElementById('projectPage');
+const siteHeader = document.getElementById('siteHeader');
 const hoverTitle = document.getElementById('hoverTitle');
 const customCursor = document.getElementById('customCursor');
+const hoverTitleText = document.createElement('span');
+hoverTitle.appendChild(hoverTitleText);
 
 // Central project data loaded from data/projects.js
 const projects = window.portfolioProjects || [];
@@ -22,45 +25,45 @@ const state = {
   rafId: null,
 };
 
-const WORLD_WIDTH = 1800;
-const WORLD_HEIGHT = 1180;
+const HEADER_SCROLL_THRESHOLD = 8;
+let previousHeaderScrollTop = 0;
+let headerScrollDirection = null;
+let headerScrollDistance = 0;
+
+// The virtual canvas adds viewport-relative breathing room around measured image bounds.
+const NAVIGATION_PADDING = 0.1;
+const MIN_NAVIGATION_RANGE = 0.18;
+const HOVER_MAX_SCALE = 3.4;
+let compositionScale = 1;
+let compositionCanvas = { width: 0, height: 0 };
+let initialRestY = 0;
 
 // HOMEPAGE IMAGE SYSTEM
 // Every slot can use projectId + imageIndex.
 // Several slots with the same projectId open the same project page.
 // imageIndex 0, 1, 2... refers to the project's images array in data/projects.js.
 const itemPositions = [
-  // Upper band
-  { id: 'img-1', x: 210, y: 175, width: 205, height: 145, projectId: 'blickwechsel', imageIndex: 0 },
-  { id: 'img-2', x: 520, y: 95, width: 150, height: 205, projectId: 'london', imageIndex: 0 },
-  { id: 'img-3', x: 800, y: 190, width: 220, height: 150, projectId: 'illustration', imageIndex: 0 },
-  { id: 'img-4', x: 1120, y: 120, width: 155, height: 155, projectId: 'paintings', imageIndex: 0 },
-  { id: 'img-5', x: 1450, y: 210, width: 210, height: 145, projectId: 'blickwechsel', imageIndex: 0 },
-
-  // Upper-middle band
-  { id: 'img-6', x: 110, y: 410, width: 150, height: 205, projectId: 'london', imageIndex: 0 },
-  { id: 'img-7', x: 360, y: 360, width: 215, height: 145, projectId: 'muster', imageIndex: 2 },
-  { id: 'img-8', x: 690, y: 430, width: 150, height: 205, projectId: 'paintings-2', imageIndex: 0 },
-  { id: 'img-9', x: 1010, y: 390, width: 215, height: 150, projectId: 'blickwechsel', imageIndex: 0 },
-  { id: 'img-10', x: 1320, y: 470, width: 150, height: 205, projectId: 'paris', imageIndex: 0 },
-  { id: 'img-11', x: 1560, y: 350, width: 215, height: 145, projectId: 'london', imageIndex: 0 },
-
-  // Lower-middle band
-  { id: 'img-12', x: 220, y: 720, width: 155, height: 155, projectId: 'paintings', imageIndex: 1 },
-  { id: 'img-13', x: 470, y: 660, width: 220, height: 150, projectId: 'muster', imageIndex: 1 },
-  { id: 'img-14', x: 790, y: 760, width: 150, height: 205, projectId: 'illustration', imageIndex: 1 },
-  { id: 'img-15', x: 1040, y: 680, width: 205, height: 145, projectId: 'paris', imageIndex: 0 },
-  { id: 'img-16', x: 1340, y: 760, width: 205, height: 145, projectId: 'paintings-2', imageIndex: 1 },
-  { id: 'img-17', x: 1580, y: 640, width: 150, height: 205, projectId: 'london', imageIndex: 0 },
-
-  // Bottom band
-  { id: 'img-18', x: 150, y: 1030, width: 205, height: 145, projectId: 'illustration', imageIndex: 2 },
-  { id: 'img-19', x: 430, y: 970, width: 150, height: 205, projectId: 'muster', imageIndex: 2 },
-  { id: 'img-20', x: 710, y: 1040, width: 220, height: 145, projectId: 'paintings', imageIndex: 2 },
-  { id: 'img-21', x: 1000, y: 980, width: 150, height: 150, projectId: 'blickwechsel', imageIndex: 0 },
-  { id: 'img-22', x: 850, y: 620, width: 205, height: 145, projectId: 'paris', imageIndex: 1 },
-  { id: 'img-23', x: 1510, y: 950, width: 150, height: 205, projectId: 'london', imageIndex: 0 },
-  { id: 'img-24', x: 1700, y: 1060, width: 210, height: 145, projectId: 'illustration', imageIndex: 3 },
+  // Deliberately staggered on both axes for an organic spread with balanced spacing.
+  { id: 'img-1', x: 330, y: 300, width: 205, height: 145, projectId: 'blickwechsel', imageIndex: 0 },
+  { id: 'img-2', x: 650, y: 210, width: 150, height: 205, projectId: 'london', imageIndex: 0 },
+  { id: 'img-3', x: 1005, y: 340, width: 220, height: 150, projectId: 'illustration', imageIndex: 0 },
+  { id: 'img-4', x: 1400, y: 250, width: 155, height: 155, projectId: 'paintings', imageIndex: 0 },
+  { id: 'img-6', x: 1670, y: 410, width: 150, height: 205, projectId: 'london', imageIndex: 0 },
+  { id: 'img-7', x: 260, y: 530, width: 215, height: 145, projectId: 'muster', imageIndex: 2 },
+  { id: 'img-8', x: 580, y: 460, width: 150, height: 205, projectId: 'paintings-2', imageIndex: 0 },
+  { id: 'img-25', x: 995, y: 555, width: 205, height: 145, projectId: 'prepress', imageIndex: 0 },
+  { id: 'img-10', x: 1350, y: 480, width: 150, height: 205, projectId: 'paris', imageIndex: 0 },
+  { id: 'img-12', x: 1640, y: 625, width: 155, height: 155, projectId: 'paintings', imageIndex: 1 },
+  { id: 'img-13', x: 410, y: 775, width: 220, height: 150, projectId: 'muster', imageIndex: 1 },
+  { id: 'img-14', x: 730, y: 690, width: 150, height: 205, projectId: 'illustration', imageIndex: 1 },
+  { id: 'img-15', x: 1100, y: 815, width: 205, height: 145, projectId: 'paris', imageIndex: 0 },
+  { id: 'img-16', x: 1430, y: 745, width: 205, height: 145, projectId: 'paintings-2', imageIndex: 1 },
+  { id: 'img-17', x: 1670, y: 875, width: 150, height: 205, projectId: 'london', imageIndex: 0 },
+  { id: 'img-18', x: 295, y: 1050, width: 205, height: 145, projectId: 'illustration', imageIndex: 2 },
+  { id: 'img-19', x: 630, y: 930, width: 150, height: 205, projectId: 'muster', imageIndex: 2 },
+  { id: 'img-20', x: 965, y: 1110, width: 220, height: 145, projectId: 'paintings', imageIndex: 2 },
+  { id: 'img-22', x: 1295, y: 975, width: 205, height: 145, projectId: 'paris', imageIndex: 1 },
+  { id: 'img-24', x: 1620, y: 1120, width: 210, height: 145, projectId: 'illustration', imageIndex: 3 },
 ];
 
 const items = itemPositions;
@@ -89,44 +92,68 @@ function renderItems() {
     node.style.width = `${fallbackWidth}px`;
     node.style.height = `${fallbackHeight}px`;
 
-    const source = project.images[item.imageIndex] || project.images[0];
-    if (source) {
+    const projectImages = getProjectImages(project);
+    const source = projectImages[item.imageIndex] || projectImages[0];
+    const homepageVideo = (project.content || []).find(
+      (entry) => entry.type === 'video' && entry.homepagePreview,
+    );
+    const applyNaturalSize = (naturalWidth, naturalHeight) => {
+      const ratio = naturalWidth && naturalHeight
+        ? naturalWidth / naturalHeight
+        : item.width / item.height;
+
+      const baseHeight = 140;
+      const maxWidth = 190;
+      let width = Math.min(maxWidth, baseHeight * ratio);
+      let height = width / ratio;
+
+      if (height > 170) {
+        height = 170;
+        width = height * ratio;
+      }
+
+      item.width = width;
+      item.height = height;
+      node.style.width = `${width}px`;
+      node.style.height = `${height}px`;
+    };
+
+    if (homepageVideo) {
+      const video = document.createElement('video');
+      video.src = homepageVideo.src;
+      video.poster = homepageVideo.poster || source || '';
+      video.autoplay = true;
+      video.loop = true;
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      video.setAttribute('aria-hidden', 'true');
+      video.addEventListener('loadedmetadata', () => {
+        applyNaturalSize(video.videoWidth, video.videoHeight);
+        updateWorldGeometry();
+      }, { once: true });
+      node.appendChild(video);
+
+      if (video.readyState >= 1) applyNaturalSize(video.videoWidth, video.videoHeight);
+    } else if (source) {
       const image = document.createElement('img');
       image.src = source;
       image.alt = '';
       image.draggable = false;
 
-      const applyNaturalSize = () => {
-        const ratio = image.naturalWidth && image.naturalHeight
-          ? image.naturalWidth / image.naturalHeight
-          : item.width / item.height;
-
-        const baseHeight = 140;
-        const maxWidth = 190;
-        let width = Math.min(maxWidth, baseHeight * ratio);
-        let height = width / ratio;
-
-        if (height > 170) {
-          height = 170;
-          width = height * ratio;
-        }
-
-        item.width = width;
-        item.height = height;
-        node.style.width = `${width}px`;
-        node.style.height = `${height}px`;
-      };
-
-      image.addEventListener('load', applyNaturalSize, { once: true });
+      image.addEventListener('load', () => {
+        applyNaturalSize(image.naturalWidth, image.naturalHeight);
+        updateWorldGeometry();
+      }, { once: true });
       node.appendChild(image);
 
-      if (image.complete) applyNaturalSize();
+      if (image.complete) applyNaturalSize(image.naturalWidth, image.naturalHeight);
     }
 
     node.setAttribute('aria-label', `${project.title} öffnen`);
 
     node.addEventListener('pointerenter', (event) => {
-      hoverTitle.textContent = project.title;
+      hoverTitleText.textContent = project.title;
       hoverTitle.classList.add('is-visible');
       updateCursor(event);
     });
@@ -140,31 +167,89 @@ function renderItems() {
     node.addEventListener('click', () => openProject(project.id));
     world.appendChild(node);
   });
+
+  updateWorldGeometry();
+}
+
+function measureImageBounds() {
+  // Natural image sizes are written back to each item after its image loads.
+  const visibleItems = itemPositions.filter((item) => itemNodes.has(item.id));
+  if (!visibleItems.length) return { minX: 0, minY: 0, maxX: stage.clientWidth, maxY: stage.clientHeight };
+
+  return visibleItems.reduce((bounds, item) => ({
+    minX: Math.min(bounds.minX, item.x),
+    minY: Math.min(bounds.minY, item.y),
+    maxX: Math.max(bounds.maxX, item.x + item.width),
+    maxY: Math.max(bounds.maxY, item.y + item.height),
+  }), {
+    minX: Infinity,
+    minY: Infinity,
+    maxX: -Infinity,
+    maxY: -Infinity,
+  });
+}
+
+function updateWorldGeometry() {
+  const viewportWidth = stage.clientWidth;
+  const viewportHeight = stage.clientHeight;
+  if (!viewportWidth || !viewportHeight) return;
+
+  const imageBounds = measureImageBounds();
+  // Scale the established composition down on smaller screens without changing its layout.
+  compositionScale = Math.max(.48, Math.min(1, viewportWidth / 1440, viewportHeight / 900));
+  const paddingX = (viewportWidth * NAVIGATION_PADDING) / compositionScale;
+  const imageWidth = imageBounds.maxX - imageBounds.minX;
+  const imageHeight = imageBounds.maxY - imageBounds.minY;
+  const headerHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 80;
+  const headerClearance = headerHeight + 28;
+  const paddingTop = Math.max(viewportHeight * NAVIGATION_PADDING, headerClearance + 24) / compositionScale;
+  const minimumCanvasHeight = viewportHeight * (1 + MIN_NAVIGATION_RANGE) / compositionScale;
+  const paddingBottom = Math.max(
+    (viewportHeight * NAVIGATION_PADDING) / compositionScale,
+    minimumCanvasHeight - imageHeight - paddingTop,
+  );
+  compositionCanvas = {
+    width: imageWidth + paddingX * 2,
+    height: imageHeight + paddingTop + paddingBottom,
+  };
+
+  world.style.width = `${compositionCanvas.width}px`;
+  world.style.height = `${compositionCanvas.height}px`;
+
+  itemPositions.forEach((item) => {
+    const node = itemNodes.get(item.id);
+    if (!node) return;
+    node.style.left = `${item.x - imageBounds.minX + paddingX}px`;
+    node.style.top = `${item.y - imageBounds.minY + paddingTop}px`;
+  });
+
+  const verticalOverflow = Math.max(0, compositionCanvas.height * compositionScale - viewportHeight);
+  initialRestY = Math.max(-verticalOverflow, Math.min(0, headerClearance - paddingTop * compositionScale));
 }
 
 function getWorldBounds() {
   const viewportWidth = stage.clientWidth;
   const viewportHeight = stage.clientHeight;
 
-  const overflowX = Math.max(0, WORLD_WIDTH - viewportWidth);
-  const overflowY = Math.max(0, WORLD_HEIGHT - viewportHeight);
+  const overflowX = Math.max(0, compositionCanvas.width * compositionScale - viewportWidth);
+  const overflowY = Math.max(0, compositionCanvas.height * compositionScale - viewportHeight);
 
   return {
     minX: -overflowX,
     maxX: 0,
     minY: -overflowY,
     maxY: 0,
+    restX: -overflowX / 2,
+    restY: initialRestY,
   };
 }
 
 function updateNavigationTarget() {
   const bounds = getWorldBounds();
-  const restX = (bounds.minX + bounds.maxX) / 2;
-  const restY = Math.min((bounds.minY + bounds.maxY) / 2 + 90, bounds.maxY);
 
   if (!state.pointerInside || state.projectOpen) {
-    state.targetWorldX = restX;
-    state.targetWorldY = restY;
+    state.targetWorldX = bounds.restX;
+    state.targetWorldY = bounds.restY;
     return;
   }
 
@@ -183,8 +268,10 @@ function updateNavigationTarget() {
     ? Math.pow(influenceY, 1.35)
     : -Math.pow(Math.abs(influenceY), 1.35);
 
-  state.targetWorldX = restX - curvedX * (bounds.maxX - bounds.minX) * 0.72;
-  state.targetWorldY = restY - curvedY * (bounds.maxY - bounds.minY);
+  state.targetWorldX = bounds.restX - curvedX * (bounds.maxX - bounds.minX) / 2;
+  state.targetWorldY = curvedY < 0
+    ? bounds.restY + (-curvedY) * (bounds.maxY - bounds.restY)
+    : bounds.restY - curvedY * (bounds.restY - bounds.minY);
 
   state.targetWorldX = Math.min(bounds.maxX, Math.max(bounds.minX, state.targetWorldX));
   state.targetWorldY = Math.min(bounds.maxY, Math.max(bounds.minY, state.targetWorldY));
@@ -200,7 +287,7 @@ function applyHoverScale() {
   }
 
   const radius = 420;
-  const maxScale = 3.4;
+  const maxScale = HOVER_MAX_SCALE;
 
   world.querySelectorAll('.item').forEach((node) => {
     const item = items.find((entry) => entry.id === node.dataset.id);
@@ -232,7 +319,7 @@ function animate() {
   state.worldX += (state.targetWorldX - state.worldX) * 0.052;
   state.worldY += (state.targetWorldY - state.worldY) * 0.052;
 
-  world.style.transform = `translate3d(${state.worldX}px, ${state.worldY}px, 0)`;
+  world.style.transform = `translate3d(${state.worldX}px, ${state.worldY}px, 0) scale(${compositionScale})`;
   applyHoverScale();
 
   state.rafId = requestAnimationFrame(animate);
@@ -240,39 +327,106 @@ function animate() {
 
 function renderProjectPage(project) {
   projectPage.innerHTML = '';
+  projectPage.setAttribute('aria-label', project.title);
 
-  const textGrid = document.createElement('section');
-  textGrid.className = 'project-text-grid grid-a';
-  textGrid.innerHTML = `
-    <div style="grid-column: 1 / span 2">
-      <p class="project-kicker">PROJECT</p>
-      <h1 class="project-title">${project.title}</h1>
-    </div>
-    <p class="project-description" style="grid-column: 4 / span 2">${project.description}</p>
-  `;
-  projectPage.appendChild(textGrid);
+  const title = document.createElement('h1');
+  title.className = 'project-title grid-a';
+  title.textContent = project.title;
+  projectPage.appendChild(title);
 
   const sequence = document.createElement('div');
   sequence.className = 'project-sequence';
 
-  project.images.forEach((source) => {
-    const slide = document.createElement('section');
-    slide.className = 'project-slide';
+  (project.content || []).forEach((entry) => {
+    if (entry.type === 'text') {
+      const text = document.createElement('p');
+      text.className = 'project-description grid-a';
+      text.textContent = entry.source === 'description' ? project.description : entry.content;
+      sequence.appendChild(text);
+      return;
+    }
 
-    const imageWrap = document.createElement('div');
-    imageWrap.className = 'project-image-wrap';
+    if (entry.type === 'image' && entry.src) {
+      const figure = document.createElement('figure');
+      figure.className = `project-image grid-${entry.grid === 'A' ? 'a' : 'b'}`;
 
-    const image = document.createElement('img');
-    image.src = source;
-    image.alt = '';
-    image.draggable = false;
+      const image = document.createElement('img');
+      image.src = entry.src;
+      image.alt = entry.alt || '';
+      image.draggable = false;
 
-    imageWrap.appendChild(image);
-    slide.appendChild(imageWrap);
-    sequence.appendChild(slide);
+      figure.appendChild(image);
+      sequence.appendChild(figure);
+      return;
+    }
+
+    if (entry.type === 'video' && entry.src) {
+      const figure = document.createElement('figure');
+      figure.className = `project-video grid-${entry.grid === 'A' ? 'a' : 'b'}`;
+
+      const video = document.createElement('video');
+      video.src = entry.src;
+      video.controls = entry.controls !== false;
+      video.autoplay = entry.autoplay !== false;
+      video.loop = entry.loop !== false;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.muted = entry.muted !== false;
+      if (entry.poster) video.poster = entry.poster;
+
+      figure.appendChild(video);
+      sequence.appendChild(figure);
+    }
   });
 
   projectPage.appendChild(sequence);
+}
+
+function getProjectImages(project) {
+  return (project.content || [])
+    .filter((entry) => entry.type === 'image' && entry.src)
+    .map((entry) => entry.src);
+}
+
+function resetHeaderScroll() {
+  previousHeaderScrollTop = 0;
+  headerScrollDirection = null;
+  headerScrollDistance = 0;
+  siteHeader.classList.remove('is-hidden');
+}
+
+function updateHeaderOnScroll(scroller, pageOpenClass) {
+  if (!document.body.classList.contains(pageOpenClass)) return;
+
+  const scrollTop = scroller.scrollTop;
+  if (scrollTop <= 0) {
+    resetHeaderScroll();
+    return;
+  }
+
+  const delta = scrollTop - previousHeaderScrollTop;
+  previousHeaderScrollTop = scrollTop;
+  if (Math.abs(delta) < 1) return;
+
+  const direction = delta > 0 ? 'down' : 'up';
+  if (direction !== headerScrollDirection) {
+    headerScrollDirection = direction;
+    headerScrollDistance = 0;
+  }
+
+  headerScrollDistance += Math.abs(delta);
+  if (headerScrollDistance < HEADER_SCROLL_THRESHOLD) return;
+
+  siteHeader.classList.toggle('is-hidden', direction === 'down');
+  headerScrollDistance = 0;
+}
+
+function updateProjectHeaderOnScroll() {
+  updateHeaderOnScroll(projectScroller, 'project-detail-open');
+}
+
+function updateAboutHeaderOnScroll() {
+  updateHeaderOnScroll(aboutOverlay, 'about-page-open');
 }
 
 function openProject(projectId) {
@@ -282,11 +436,13 @@ function openProject(projectId) {
   state.projectOpen = true;
   state.pointerInside = false;
   hoverTitle.classList.remove('is-visible');
+  resetHeaderScroll();
   renderProjectPage(project);
   projectScroller.scrollTop = 0;
   projectOverlay.classList.add('is-open');
   projectOverlay.setAttribute('aria-hidden', 'false');
   document.body.classList.add('project-is-open');
+  document.body.classList.add('project-detail-open');
   projectClose.focus({ preventScroll: true });
 }
 
@@ -294,41 +450,128 @@ function closeProject() {
   if (!state.projectOpen) return;
 
   state.projectOpen = false;
+  resetHeaderScroll();
   projectOverlay.classList.remove('is-open');
   projectOverlay.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('project-is-open');
+  document.body.classList.remove('project-detail-open');
 }
+
+projectScroller.addEventListener('scroll', updateProjectHeaderOnScroll, { passive: true });
 
 const aboutLink = document.getElementById('aboutLink');
 const aboutOverlay = document.getElementById('aboutOverlay');
-const aboutClose = document.getElementById('aboutClose');
+const contactLink = document.getElementById('contactLink');
+aboutOverlay.addEventListener('scroll', updateAboutHeaderOnScroll, { passive: true });
 
-function openAbout() {
+function renderAboutPage() {
+  const about = window.portfolioAbout || { content: [], aboutText: '', contactText: '' };
+  const contact = window.portfolioContact || {};
+  aboutOverlay.innerHTML = '';
+
+  const story = document.createElement('div');
+  story.className = 'about-story';
+
+  (about.content || []).forEach((entry) => {
+    if (entry.type === 'image' && entry.src) {
+      const figure = document.createElement('figure');
+      figure.className = 'about-visual grid-a';
+      const image = document.createElement('img');
+      image.src = entry.src;
+      image.alt = entry.alt || '';
+      figure.appendChild(image);
+      story.appendChild(figure);
+      return;
+    }
+
+    if (entry.type === 'text') {
+      const paragraph = document.createElement('p');
+      paragraph.className = 'about-copy grid-a';
+      paragraph.textContent = entry.source === 'aboutText' ? about.aboutText : (entry.content || '');
+      story.appendChild(paragraph);
+    }
+  });
+
+  const contactSection = document.createElement('section');
+  contactSection.className = 'about-contact grid-a';
+  contactSection.id = 'contact';
+  const contactHeading = document.createElement('h2');
+  contactHeading.textContent = 'CONTACT';
+  const contactIntro = document.createElement('p');
+  contactIntro.className = 'about-copy';
+  contactIntro.textContent = about.contactText || '';
+  const contactList = document.createElement('ul');
+  contactList.className = 'contact-list';
+
+  const contactItems = [
+    ['Instagram', contact.instagram, (value) => value],
+    ['Email', contact.email, (value) => `mailto:${value}`],
+    ['LinkedIn', contact.linkedin, (value) => value],
+    ['CV', contact.cv, (value) => value],
+  ];
+  contactItems.forEach(([label, value, makeHref]) => {
+    if (!value) return;
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.textContent = label;
+    link.href = makeHref(value);
+    if (label === 'CV') link.target = '_blank';
+    item.appendChild(link);
+    contactList.appendChild(item);
+  });
+
+  contactSection.append(contactHeading, contactIntro, contactList);
+  story.appendChild(contactSection);
+  aboutOverlay.appendChild(story);
+}
+
+function scrollToContact() {
+  const contactSection = document.getElementById('contact');
+  if (!contactSection) return;
+  contactSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function openAbout({ contact = false } = {}) {
   closeProject();
   state.projectOpen = false;
   state.pointerInside = false;
   hoverTitle.classList.remove('is-visible');
+  resetHeaderScroll();
   aboutOverlay.classList.add('is-open');
   aboutOverlay.setAttribute('aria-hidden', 'false');
   document.body.classList.add('project-is-open');
-  aboutClose.focus({ preventScroll: true });
+  document.body.classList.add('about-page-open');
+  if (contact) {
+    requestAnimationFrame(() => requestAnimationFrame(scrollToContact));
+  } else {
+    aboutOverlay.scrollTop = 0;
+  }
 }
 
 function closeAbout() {
+  resetHeaderScroll();
   aboutOverlay.classList.remove('is-open');
   aboutOverlay.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('project-is-open');
+  document.body.classList.remove('about-page-open');
 }
+
+renderAboutPage();
 
 if (aboutLink) {
   aboutLink.addEventListener('click', (event) => {
     event.preventDefault();
+    history.pushState({}, '', '/about');
     openAbout();
   });
 }
 
-if (aboutClose) {
-  aboutClose.addEventListener('click', closeAbout);
+if (contactLink) {
+  contactLink.addEventListener('click', (event) => {
+    event.preventDefault();
+    history.pushState({}, '', '/about#contact');
+    openAbout({ contact: true });
+  });
 }
 
 projectClose.addEventListener('click', closeProject);
@@ -337,14 +580,30 @@ const projectsLink = document.getElementById('projectsLink');
 if (projectsLink) {
   projectsLink.addEventListener('click', (event) => {
     event.preventDefault();
+    history.pushState({}, '', '/');
     closeProject();
     closeAbout();
   });
 }
 
+function syncPageToLocation() {
+  const isAboutPage = window.location.pathname.replace(/\/$/, '') === '/about';
+  if (isAboutPage) {
+    openAbout({ contact: window.location.hash === '#contact' });
+  } else {
+    closeAbout();
+  }
+}
+
+window.addEventListener('popstate', syncPageToLocation);
+syncPageToLocation();
+
 window.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') {
     closeProject();
+    if (aboutOverlay.classList.contains('is-open')) {
+      history.pushState({}, '', '/');
+    }
     closeAbout();
   }
 });
@@ -451,6 +710,8 @@ stage.addEventListener('pointerleave', () => {
   state.pointerInside = false;
   hoverTitle.classList.remove('is-visible');
 });
+
+window.addEventListener('resize', updateWorldGeometry);
 
 renderItems();
 state.rafId = requestAnimationFrame(animate);
