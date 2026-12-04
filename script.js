@@ -7,8 +7,33 @@ const projectPage = document.getElementById('projectPage');
 const siteHeader = document.getElementById('siteHeader');
 const hoverTitle = document.getElementById('hoverTitle');
 const customCursor = document.getElementById('customCursor');
+const siteLoader = document.getElementById('siteLoader');
+const siteLoaderProgress = document.getElementById('siteLoaderProgress');
+const siteLoaderTrack = siteLoader?.querySelector('.site-loader-track');
 const hoverTitleText = document.createElement('span');
 hoverTitle.appendChild(hoverTitleText);
+
+let loaderSafetyTimer;
+
+function updateSiteLoaderProgress(ready, total) {
+  if (!siteLoaderProgress || !siteLoaderTrack) return;
+  const progress = total ? Math.min(100, Math.round((ready / total) * 100)) : 100;
+  siteLoaderProgress.style.width = `${progress}%`;
+  siteLoaderTrack.setAttribute('aria-valuenow', String(progress));
+}
+
+function hideSiteLoader() {
+  if (!siteLoader || siteLoader.classList.contains('is-hidden')) return;
+  updateSiteLoaderProgress(1, 1);
+  siteLoader.classList.add('is-hidden');
+  siteLoader.setAttribute('aria-hidden', 'true');
+  document.body.setAttribute('aria-busy', 'false');
+  window.clearTimeout(loaderSafetyTimer);
+}
+
+document.body.setAttribute('aria-busy', 'true');
+loaderSafetyTimer = window.setTimeout(hideSiteLoader, 15000);
+window.addEventListener('load', () => window.setTimeout(hideSiteLoader, 2500), { once: true });
 
 const scriptPath = new URL(document.currentScript.src, window.location.href).pathname;
 const siteBasePath = scriptPath.slice(0, scriptPath.lastIndexOf('/') + 1);
@@ -52,38 +77,57 @@ let initialRestY = 0;
 // imageIndex 0, 1, 2... refers to the project's images array in data/projects.js.
 const itemPositions = [
   // Deliberately staggered on both axes for an organic spread with balanced spacing.
-  { id: 'img-1', x: 330, y: 300, width: 205, height: 145, projectId: 'blickwechsel', imageIndex: 0 },
-  { id: 'img-2', x: 650, y: 210, width: 150, height: 205, projectId: 'london', imageIndex: 0 },
-  { id: 'img-3', x: 1005, y: 340, width: 220, height: 150, projectId: 'illustration', imageIndex: 0 },
-  { id: 'img-4', x: 1400, y: 250, width: 155, height: 155, projectId: 'paintings', imageIndex: 0 },
-  { id: 'img-6', x: 1670, y: 410, width: 150, height: 205, projectId: 'london', imageIndex: 0 },
-  { id: 'img-7', x: 260, y: 530, width: 215, height: 145, projectId: 'muster', imageIndex: 2 },
-  { id: 'img-8', x: 580, y: 460, width: 150, height: 205, projectId: 'paintings-2', imageIndex: 0 },
-  { id: 'img-25', x: 995, y: 555, width: 205, height: 145, projectId: 'prepress', imageIndex: 0 },
-  { id: 'img-10', x: 1350, y: 480, width: 150, height: 205, projectId: 'paris', imageIndex: 0 },
-  { id: 'img-12', x: 1640, y: 625, width: 155, height: 155, projectId: 'paintings', imageIndex: 1 },
-  { id: 'img-13', x: 410, y: 775, width: 220, height: 150, projectId: 'muster', imageIndex: 1 },
-  { id: 'img-14', x: 730, y: 690, width: 150, height: 205, projectId: 'illustration', imageIndex: 1 },
-  { id: 'img-15', x: 1100, y: 815, width: 205, height: 145, projectId: 'paris', imageIndex: 0 },
-  { id: 'img-16', x: 1430, y: 745, width: 205, height: 145, projectId: 'paintings-2', imageIndex: 1 },
-  { id: 'img-17', x: 1670, y: 875, width: 150, height: 205, projectId: 'london', imageIndex: 0 },
-  { id: 'img-18', x: 295, y: 1050, width: 205, height: 145, projectId: 'illustration', imageIndex: 2 },
-  { id: 'img-19', x: 630, y: 930, width: 150, height: 205, projectId: 'muster', imageIndex: 2 },
-  { id: 'img-20', x: 965, y: 1110, width: 220, height: 145, projectId: 'paintings', imageIndex: 2 },
-  { id: 'img-26', x: 830, y: 1010, width: 205, height: 145, projectId: 'blickwechsel fotografie', imageIndex: 0 },
-  { id: 'img-27', x: 900, y: 745, width: 205, height: 145, projectId: 'fonts', imageIndex: 0 },
-  { id: 'img-22', x: 1295, y: 975, width: 205, height: 145, projectId: 'paris', imageIndex: 1 },
-  { id: 'img-24', x: 1620, y: 1120, width: 210, height: 145, projectId: 'illustration', imageIndex: 3 },
+  { id: 'img-1', x: 387, y: 329, width: 205, height: 145, projectId: 'blickwechsel', imageIndex: 0 },
+  { id: 'img-2', x: 682, y: 246, width: 150, height: 205, projectId: 'london', imageIndex: 0 },
+  { id: 'img-3', x: 1008, y: 366, width: 220, height: 150, projectId: 'illustration', imageIndex: 0 },
+  { id: 'img-4', x: 1372, y: 283, width: 155, height: 155, projectId: 'paintings', imageIndex: 0 },
+  { id: 'img-6', x: 1620, y: 430, width: 150, height: 205, projectId: 'london', imageIndex: 1 },
+  { id: 'img-7', x: 323, y: 541, width: 215, height: 145, projectId: 'dekonstruktion', imageIndex: 0 },
+  { id: 'img-8', x: 617, y: 476, width: 150, height: 205, projectId: 'paris-photography', imageIndex: 0 },
+  { id: 'img-25', x: 999, y: 564, width: 205, height: 145, projectId: 'prepress', imageIndex: 0 },
+  { id: 'img-10', x: 1326, y: 495, width: 150, height: 205, projectId: 'paris', imageIndex: 0 },
+  { id: 'img-12', x: 1592, y: 628, width: 155, height: 155, projectId: 'paintings', imageIndex: 1 },
+  { id: 'img-13', x: 461, y: 766, width: 220, height: 150, projectId: 'paris-photography', imageIndex: 1 },
+  { id: 'img-14', x: 755, y: 688, width: 150, height: 205, projectId: 'illustration', imageIndex: 1 },
+  { id: 'img-15', x: 1096, y: 803, width: 205, height: 145, projectId: 'paris', imageIndex: 1 },
+  { id: 'img-16', x: 1399, y: 739, width: 205, height: 145, projectId: 'paris-photography', imageIndex: 2 },
+  { id: 'img-17', x: 1620, y: 858, width: 150, height: 205, projectId: 'london', imageIndex: 2, homepageVideo: true },
+  { id: 'img-18', x: 355, y: 1019, width: 205, height: 145, projectId: 'illustration', imageIndex: 2 },
+  { id: 'img-19', x: 663, y: 909, width: 150, height: 205, projectId: 'paris-photography', imageIndex: 3 },
+  { id: 'img-20', x: 971, y: 1074, width: 220, height: 145, projectId: 'paintings', imageIndex: 2 },
+  { id: 'img-26', x: 847, y: 982, width: 205, height: 145, projectId: 'blickwechsel fotografie', imageIndex: 0 },
+  { id: 'img-27', x: 912, y: 739, width: 205, height: 145, projectId: 'fonts', imageIndex: 0, homepageVideo: true },
+  { id: 'img-22', x: 1275, y: 950, width: 205, height: 145, projectId: 'dekonstruktion', imageIndex: 1 },
+  { id: 'img-24', x: 1574, y: 1084, width: 210, height: 145, projectId: 'illustration', imageIndex: 3 },
 ];
 
 const items = itemPositions;
 
 function renderItems() {
   world.innerHTML = '';
+  const assetItemCount = items.filter((item) => projects.some((project) => project.id === item.projectId)).length;
+  let readyAssetCount = 0;
+  updateSiteLoaderProgress(0, assetItemCount);
+
+  const finishAssetLayout = () => {
+    readyAssetCount += 1;
+    updateSiteLoaderProgress(readyAssetCount, assetItemCount);
+    if (readyAssetCount === assetItemCount) {
+      resolveBaseCollisions();
+      updateWorldGeometry();
+      window.requestAnimationFrame(() => window.requestAnimationFrame(hideSiteLoader));
+    }
+  };
 
   items.forEach((item) => {
     const project = projects.find((entry) => entry.id === item.projectId);
     if (!project) return;
+    let assetLayoutSettled = false;
+    const settleAssetLayout = () => {
+      if (assetLayoutSettled) return;
+      assetLayoutSettled = true;
+      finishAssetLayout();
+    };
 
     const node = document.createElement('button');
     node.type = 'button';
@@ -104,9 +148,9 @@ function renderItems() {
 
     const projectImages = getProjectImages(project);
     const source = projectImages[item.imageIndex] || projectImages[0];
-    const homepageVideo = (project.content || []).find(
-      (entry) => entry.type === 'video' && entry.homepagePreview,
-    );
+    const homepageVideo = item.homepageVideo
+      ? (project.content || []).find((entry) => entry.type === 'video' && entry.homepagePreview)
+      : null;
     const applyNaturalSize = (naturalWidth, naturalHeight) => {
       const ratio = naturalWidth && naturalHeight
         ? naturalWidth / naturalHeight
@@ -142,10 +186,15 @@ function renderItems() {
       video.addEventListener('loadedmetadata', () => {
         applyNaturalSize(video.videoWidth, video.videoHeight);
         updateWorldGeometry();
+        settleAssetLayout();
       }, { once: true });
+      video.addEventListener('error', settleAssetLayout, { once: true });
       node.appendChild(video);
 
-      if (video.readyState >= 1) applyNaturalSize(video.videoWidth, video.videoHeight);
+      if (video.readyState >= 1) {
+        applyNaturalSize(video.videoWidth, video.videoHeight);
+        settleAssetLayout();
+      }
     } else if (source) {
       const image = document.createElement('img');
       image.src = resolveSitePath(source);
@@ -155,10 +204,17 @@ function renderItems() {
       image.addEventListener('load', () => {
         applyNaturalSize(image.naturalWidth, image.naturalHeight);
         updateWorldGeometry();
+        settleAssetLayout();
       }, { once: true });
+      image.addEventListener('error', settleAssetLayout, { once: true });
       node.appendChild(image);
 
-      if (image.complete) applyNaturalSize(image.naturalWidth, image.naturalHeight);
+      if (image.complete) {
+        if (image.naturalWidth) applyNaturalSize(image.naturalWidth, image.naturalHeight);
+        settleAssetLayout();
+      }
+    } else {
+      settleAssetLayout();
     }
 
     node.setAttribute('aria-label', `${project.title} öffnen`);
@@ -180,6 +236,7 @@ function renderItems() {
   });
 
   updateWorldGeometry();
+  if (assetItemCount === 0) hideSiteLoader();
 }
 
 function measureImageBounds() {
@@ -371,6 +428,24 @@ function renderProjectPage(project) {
       return;
     }
 
+    if (entry.type === 'gallery' && Array.isArray(entry.images)) {
+      const gallery = document.createElement('figure');
+      gallery.className = 'project-gallery grid-b';
+      const columns = Number(entry.columns) || 5;
+      gallery.dataset.columns = String(columns);
+      gallery.style.setProperty('--gallery-columns', String(columns));
+      entry.images.forEach((src, index) => {
+        const image = document.createElement('img');
+        image.src = resolveSitePath(src);
+        image.alt = `Paris trip photo ${index + 1}`;
+        image.loading = 'lazy';
+        image.draggable = false;
+        gallery.appendChild(image);
+      });
+      sequence.appendChild(gallery);
+      return;
+    }
+
     if (entry.type === 'video' && entry.src) {
       const figure = document.createElement('figure');
       figure.className = `project-video grid-${entry.grid === 'A' ? 'a' : 'b'}`;
@@ -395,8 +470,11 @@ function renderProjectPage(project) {
 
 function getProjectImages(project) {
   return (project.content || [])
-    .filter((entry) => entry.type === 'image' && entry.src)
-    .map((entry) => entry.src);
+    .flatMap((entry) => {
+      if (entry.type === 'image' && entry.src) return [entry.src];
+      if (entry.type === 'gallery' && Array.isArray(entry.images)) return entry.images;
+      return [];
+    });
 }
 
 function resetHeaderScroll() {
@@ -503,11 +581,32 @@ function renderAboutPage() {
     }
   });
 
+  const aboutLists = document.createElement('section');
+  aboutLists.className = 'about-lists grid-a';
+  aboutLists.setAttribute('aria-label', 'Languages and programs');
+  [
+    ['Languages', about.languages || []],
+    ['Programs', about.programs || []],
+  ].forEach(([title, entries]) => {
+    const column = document.createElement('section');
+    column.className = 'about-list-column';
+    const heading = document.createElement('h2');
+    heading.textContent = title;
+    const list = document.createElement('ul');
+    list.className = 'about-list';
+    entries.forEach((entry) => {
+      const item = document.createElement('li');
+      item.textContent = entry;
+      list.appendChild(item);
+    });
+    column.append(heading, list);
+    aboutLists.appendChild(column);
+  });
+  story.appendChild(aboutLists);
+
   const contactSection = document.createElement('section');
   contactSection.className = 'about-contact grid-a';
   contactSection.id = 'contact';
-  const contactHeading = document.createElement('h2');
-  contactHeading.textContent = 'CONTACT';
   const contactIntro = document.createElement('p');
   contactIntro.className = 'about-copy';
   contactIntro.textContent = about.contactText || '';
@@ -532,7 +631,7 @@ function renderAboutPage() {
     contactList.appendChild(item);
   });
 
-  contactSection.append(contactHeading, contactIntro, contactList);
+  contactSection.append(contactIntro, contactList);
   story.appendChild(contactSection);
   aboutOverlay.appendChild(story);
 }
