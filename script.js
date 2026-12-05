@@ -871,38 +871,5 @@ stage.addEventListener('pointerleave', () => {
 
 window.addEventListener('resize', updateWorldGeometry);
 
-const mobileNoticeMedia = window.matchMedia('(max-width: 700px)');
-const viewport = document.getElementById('viewport');
-let homepageRendered = false;
-
-function updateMobileExperience(isMobile) {
-  siteHeader.inert = isMobile;
-  viewport.inert = isMobile;
-
-  if (isMobile) {
-    hideSiteLoader();
-    document.querySelectorAll('.item video').forEach((video) => video.pause());
-    return;
-  }
-
-  if (!homepageRendered) {
-    homepageRendered = true;
-    renderItems();
-    state.rafId = requestAnimationFrame(animate);
-    return;
-  }
-
-  if (homepageVideoObserver) {
-    document.querySelectorAll('.item video').forEach((video) => {
-      const item = video.closest('.item');
-      if (item) homepageVideoObserver.observe(item);
-    });
-  }
-}
-
-updateMobileExperience(mobileNoticeMedia.matches);
-if (mobileNoticeMedia.addEventListener) {
-  mobileNoticeMedia.addEventListener('change', (event) => updateMobileExperience(event.matches));
-} else {
-  mobileNoticeMedia.addListener((event) => updateMobileExperience(event.matches));
-}
+renderItems();
+state.rafId = requestAnimationFrame(animate);
