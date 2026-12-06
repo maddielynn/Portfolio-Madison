@@ -90,6 +90,16 @@ window.portfolioProjects = [
       { type: "image", src: "/data/optimized/Paris_01.jpg.webp", grid: "B" },
       { type: "image", src: "/data/optimized/Paris_02.png.webp", grid: "A" },
       { type: "text", source: "description" },
+      {
+        type: "video",
+        src: "/data/Paris_01.mp4",
+        grid: "B",
+        poster: "/data/optimized/Paris_01.jpg.webp",
+        controls: false,
+        autoplay: true,
+        loop: true,
+        muted: true,
+      },
     ],
   },
   {
