@@ -301,6 +301,42 @@ body.about-page-open .site-header.is-hidden > * {
   width: 100%;
 }
 
+.project-sequence.font-sections { gap: 0; }
+
+.project-font-section {
+  box-sizing: border-box;
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 36px 24px;
+  scroll-snap-align: start;
+}
+
+.project-font-label {
+  margin: 0;
+  font: var(--font-weight-base) var(--font-size-base)/1.2 var(--ui-font);
+}
+
+.project-font-artwork {
+  display: flex;
+  width: var(--grid-b-width);
+  max-width: 100%;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+}
+
+.project-font-artwork img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 72svh;
+  object-fit: contain;
+}
+
 .project-description.grid-a {
   display: block;
   max-width: none;

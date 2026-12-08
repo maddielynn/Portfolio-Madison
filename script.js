@@ -437,6 +437,7 @@ function animate() {
 function renderProjectPage(project) {
   projectPage.innerHTML = '';
   projectPage.setAttribute('aria-label', project.title);
+  projectPage.dataset.layout = project.layout || '';
 
   const title = document.createElement('h1');
   title.className = 'project-title grid-a';
@@ -444,9 +445,35 @@ function renderProjectPage(project) {
   projectPage.appendChild(title);
 
   const sequence = document.createElement('div');
-  sequence.className = 'project-sequence';
+  sequence.className = `project-sequence${project.layout === 'font-sections' ? ' font-sections' : ''}`;
 
   (project.content || []).forEach((entry) => {
+    if (entry.homepagePreview) return;
+
+    if (entry.type === 'font-section' && entry.src) {
+      const section = document.createElement('section');
+      section.className = 'project-font-section';
+      section.setAttribute('aria-label', entry.label || 'Font design');
+
+      const label = document.createElement('h2');
+      label.className = 'project-font-label';
+      label.textContent = entry.label || '';
+
+      const figure = document.createElement('figure');
+      figure.className = 'project-font-artwork';
+
+      const image = document.createElement('img');
+      image.src = resolveSitePath(entry.src);
+      image.alt = entry.label ? `${entry.label} typeface design` : '';
+      image.loading = 'lazy';
+      image.draggable = false;
+
+      figure.appendChild(image);
+      section.append(label, figure);
+      sequence.appendChild(section);
+      return;
+    }
+
     if (entry.type === 'text') {
       const text = document.createElement('p');
       text.className = 'project-description grid-a';
