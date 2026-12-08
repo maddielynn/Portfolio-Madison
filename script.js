@@ -55,6 +55,7 @@ const state = {
   pointerInside: false,
   pointerX: 0,
   pointerY: 0,
+  hasNavigated: false,
   targetWorldX: 0,
   targetWorldY: 0,
   worldX: 0,
@@ -70,11 +71,17 @@ let headerScrollDistance = 0;
 // The virtual canvas adds viewport-relative breathing room around measured image bounds.
 const NAVIGATION_PADDING = 0.1;
 const MIN_NAVIGATION_RANGE = 0.18;
+const INFINITE_PAN_SPEED = 1.15;
+const INFINITE_TILE_GAP = 24;
 const HOVER_MAX_SCALE = 3.4;
 let compositionScale = 1;
 let compositionCanvas = { width: 0, height: 0 };
+let infiniteTile = { width: 0, height: 0 };
 let initialRestY = 0;
 let baseLayoutResolved = false;
+let infiniteCopiesCreated = false;
+let lastAnimationTime = 0;
+const infiniteCopyNodes = [];
 
 // HOMEPAGE IMAGE SYSTEM
 // Every slot can use projectId + imageIndex.
@@ -113,6 +120,11 @@ const homepageVideoObserver = 'IntersectionObserver' in window
       const video = entry.target.querySelector('video');
       if (!video) return;
 
+      if (entry.target.classList.contains('infinite-copy') && !state.hasNavigated) {
+        video.pause();
+        return;
+      }
+
       if (entry.isIntersecting) {
         if (!video.hasAttribute('src')) {
           video.src = video.dataset.source;
@@ -139,6 +151,7 @@ function renderItems() {
       resolveBaseCollisions();
       updateWorldGeometry();
       baseLayoutResolved = true;
+      createInfiniteCopies();
       window.requestAnimationFrame(() => window.requestAnimationFrame(hideSiteLoader));
     }
   };
@@ -260,19 +273,7 @@ function renderItems() {
 
     node.setAttribute('aria-label', `${project.title} öffnen`);
 
-    node.addEventListener('pointerenter', (event) => {
-      hoverTitleText.textContent = project.title;
-      hoverTitle.classList.add('is-visible');
-      updateCursor(event);
-    });
-
-    node.addEventListener('pointermove', updateCursor);
-
-    node.addEventListener('pointerleave', () => {
-      hoverTitle.classList.remove('is-visible');
-    });
-
-    node.addEventListener('click', () => openProject(project.id));
+    bindHomepageItemInteractions(node, project);
     world.appendChild(node);
   });
 
@@ -321,6 +322,10 @@ function updateWorldGeometry() {
     width: imageWidth + paddingX * 2,
     height: imageHeight + paddingTop + paddingBottom,
   };
+  infiniteTile = {
+    width: imageWidth + INFINITE_TILE_GAP,
+    height: imageHeight + INFINITE_TILE_GAP,
+  };
 
   world.style.width = `${compositionCanvas.width}px`;
   world.style.height = `${compositionCanvas.height}px`;
@@ -334,6 +339,101 @@ function updateWorldGeometry() {
 
   const verticalOverflow = Math.max(0, compositionCanvas.height * compositionScale - viewportHeight);
   initialRestY = Math.max(-verticalOverflow, Math.min(0, headerClearance - paddingTop * compositionScale));
+  if (infiniteCopiesCreated) ensureInfiniteCopies();
+  syncInfiniteCopies();
+}
+
+function bindHomepageItemInteractions(node, project) {
+  node.addEventListener('pointerenter', (event) => {
+    hoverTitleText.textContent = project.title;
+    hoverTitle.classList.add('is-visible');
+    updateCursor(event);
+  });
+
+  node.addEventListener('pointermove', updateCursor);
+
+  node.addEventListener('pointerleave', () => {
+    hoverTitle.classList.remove('is-visible');
+  });
+
+  node.addEventListener('click', () => openProject(project.id));
+}
+
+function createInfiniteCopies() {
+  if (infiniteCopiesCreated) return;
+  infiniteCopiesCreated = true;
+  ensureInfiniteCopies();
+}
+
+function ensureInfiniteCopies() {
+  const tileWidth = infiniteTile.width * compositionScale;
+  const tileHeight = infiniteTile.height * compositionScale;
+  if (!tileWidth || !tileHeight) return;
+
+  const maxTileX = Math.max(1, Math.ceil(stage.clientWidth / tileWidth) + 1);
+  const maxTileY = Math.max(1, Math.ceil(stage.clientHeight / tileHeight) + 1);
+
+  for (let tileY = 0; tileY <= maxTileY; tileY += 1) {
+    for (let tileX = 0; tileX <= maxTileX; tileX += 1) {
+      if (tileX === 0 && tileY === 0) continue;
+
+      itemPositions.forEach((item) => {
+        const original = itemNodes.get(item.id);
+        const project = projects.find((entry) => entry.id === item.projectId);
+        if (!original || !project) return;
+        const tileKey = `${item.id}:${tileX}:${tileY}`;
+        if (infiniteCopyNodes.some((copy) => copy.dataset.tileKey === tileKey)) return;
+
+        const copy = original.cloneNode(true);
+        copy.dataset.id = `${item.id}-tile-${tileX}-${tileY}`;
+        copy.dataset.baseId = item.id;
+        copy.dataset.tileX = String(tileX);
+        copy.dataset.tileY = String(tileY);
+        copy.dataset.tileKey = tileKey;
+        copy.classList.add('infinite-copy');
+        copy.tabIndex = -1;
+        copy.setAttribute('aria-hidden', 'true');
+        copy.style.transform = 'translate3d(0, 0, 0) scale(1)';
+        copy.style.zIndex = '1';
+        bindHomepageItemInteractions(copy, project);
+
+        const video = copy.querySelector('video');
+        if (video) {
+          video.pause();
+          video.removeAttribute('src');
+          video.preload = 'none';
+          if (!homepageVideoObserver) {
+            video.src = video.dataset.source;
+            video.autoplay = true;
+            video.preload = 'metadata';
+            video.load();
+          }
+        }
+
+        world.appendChild(copy);
+        infiniteCopyNodes.push(copy);
+        if (video && homepageVideoObserver) homepageVideoObserver.observe(copy);
+      });
+    }
+  }
+
+  syncInfiniteCopies();
+}
+
+function syncInfiniteCopies() {
+  if (!infiniteCopiesCreated) return;
+
+  infiniteCopyNodes.forEach((copy) => {
+    const original = itemNodes.get(copy.dataset.baseId);
+    if (!original) return;
+    const tileX = Number(copy.dataset.tileX);
+    const tileY = Number(copy.dataset.tileY);
+
+    copy.style.left = `${parseFloat(original.style.left) + tileX * infiniteTile.width}px`;
+    copy.style.top = `${parseFloat(original.style.top) + tileY * infiniteTile.height}px`;
+    copy.style.width = original.style.width;
+    copy.style.height = original.style.height;
+  });
 }
 
 function getWorldBounds() {
@@ -353,12 +453,14 @@ function getWorldBounds() {
   };
 }
 
-function updateNavigationTarget() {
+function updateNavigationTarget(panStep) {
   const bounds = getWorldBounds();
 
   if (!state.pointerInside || state.projectOpen) {
-    state.targetWorldX = bounds.restX;
-    state.targetWorldY = bounds.restY;
+    if (!state.hasNavigated) {
+      state.targetWorldX = bounds.restX;
+      state.targetWorldY = bounds.restY;
+    }
     return;
   }
 
@@ -377,13 +479,39 @@ function updateNavigationTarget() {
     ? Math.pow(influenceY, 1.35)
     : -Math.pow(Math.abs(influenceY), 1.35);
 
-  state.targetWorldX = bounds.restX - curvedX * (bounds.maxX - bounds.minX) / 2;
-  state.targetWorldY = curvedY < 0
-    ? bounds.restY + (-curvedY) * (bounds.maxY - bounds.restY)
-    : bounds.restY - curvedY * (bounds.restY - bounds.minY);
+  const deadZone = 0.12;
+  if (Math.abs(influenceX) > deadZone || Math.abs(influenceY) > deadZone) {
+    state.targetWorldX -= curvedX * INFINITE_PAN_SPEED * panStep;
+    state.targetWorldY -= curvedY * INFINITE_PAN_SPEED * panStep;
+    if (!state.hasNavigated) {
+      state.hasNavigated = true;
+      world.classList.add('is-infinite');
+      infiniteCopyNodes.forEach((copy) => {
+        const video = copy.querySelector('video');
+        if (video && homepageVideoObserver) {
+          homepageVideoObserver.unobserve(copy);
+          homepageVideoObserver.observe(copy);
+        }
+      });
+    }
+  }
+}
 
-  state.targetWorldX = Math.min(bounds.maxX, Math.max(bounds.minX, state.targetWorldX));
-  state.targetWorldY = Math.min(bounds.maxY, Math.max(bounds.minY, state.targetWorldY));
+function wrapInfiniteCameraAxis(axis) {
+  const period = (axis === 'x' ? infiniteTile.width : infiniteTile.height) * compositionScale;
+  if (!period) return;
+
+  const targetKey = axis === 'x' ? 'targetWorldX' : 'targetWorldY';
+  const worldKey = axis === 'x' ? 'worldX' : 'worldY';
+
+  while (state[targetKey] > 0) {
+    state[targetKey] -= period;
+    state[worldKey] -= period;
+  }
+  while (state[targetKey] <= -period) {
+    state[targetKey] += period;
+    state[worldKey] += period;
+  }
 }
 
 function applyHoverScale() {
@@ -399,7 +527,7 @@ function applyHoverScale() {
   const maxScale = HOVER_MAX_SCALE;
 
   world.querySelectorAll('.item').forEach((node) => {
-    const item = items.find((entry) => entry.id === node.dataset.id);
+    const item = items.find((entry) => entry.id === (node.dataset.baseId || node.dataset.id));
     if (!item) return;
 
     const itemRect = node.getBoundingClientRect();
@@ -422,8 +550,13 @@ function applyHoverScale() {
   });
 }
 
-function animate() {
-  updateNavigationTarget();
+function animate(timestamp) {
+  const elapsed = lastAnimationTime ? Math.min(timestamp - lastAnimationTime, 50) : 1000 / 60;
+  lastAnimationTime = timestamp;
+  updateNavigationTarget(elapsed / (1000 / 60));
+
+  wrapInfiniteCameraAxis('x');
+  wrapInfiniteCameraAxis('y');
 
   state.worldX += (state.targetWorldX - state.worldX) * 0.052;
   state.worldY += (state.targetWorldY - state.worldY) * 0.052;

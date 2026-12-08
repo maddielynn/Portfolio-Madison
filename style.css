@@ -179,6 +179,16 @@ body.about-page-open .site-header.is-hidden > * {
   transition: transform 120ms cubic-bezier(.22,1,.36,1), opacity 120ms ease;
 }
 
+.item.infinite-copy {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.world.is-infinite .item.infinite-copy {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 .item img,
 .item video {
   width: 100%;
