@@ -149,6 +149,7 @@ window.portfolioProjects = [
     description: "In my free time, I enjoy experimenting with typography and creating my own fonts. I like playing with shapes, proportions and unexpected details to give each typeface its own personality. Rather than aiming for perfect or conventional letterforms, I explore how typography can feel expressive, playful and unique. Each font becomes a small experiment where I can try out new ideas and let my creativity take the lead.",
     layout: "font-sections",
     content: [
+      { type: "text", source: "description" },
       { type: "font-section", label: "Oil Spill", src: "/data/oilspill_01.png" },
       { type: "font-section", label: "Handwriting", src: "/data/handwriting_01.png" },
       { type: "font-section", label: "Letterflow", src: "/data/letterflow_01.png" },
@@ -156,7 +157,6 @@ window.portfolioProjects = [
         type: "video",
         src: "/data/letterflow_01.mp4",
         grid: "B",
-        poster: "/data/letterflow_01.png",
         controls: false,
         autoplay: true,
         loop: true,
